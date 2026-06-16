@@ -1,0 +1,77 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String
+  email     String   @unique
+  credits   Float    @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  orders    Order[]
+}
+
+enum Category {
+  KITCHEN
+  TECH
+  STUDY
+  FASHION
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  name        String
+  description String
+  price       Float
+  category    Category
+  stock       Int         @default(0)
+  imageUrl    String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  orderItems  OrderItem[]
+}
+
+model CampusLocation {
+  id        String   @id @default(cuid())
+  name      String   // e.g., "Bowen Hall"
+  room      String?  // e.g., "Room 302"
+  landmarks String?
+  orders    Order[]
+}
+
+enum OrderStatus {
+  PREPPING
+  SOURCED
+  EN_ROUTE
+  DROPPED_OFF
+}
+
+model Order {
+  id          String         @id @default(cuid())
+  userId      String
+  user        User           @relation(fields: [userId], references: [id])
+  status      OrderStatus    @default(PREPPING)
+  totalAmount Float
+  deliveryFee Float          @default(350)
+  locationId  String
+  location    CampusLocation @relation(fields: [locationId], references: [id])
+  items       OrderItem[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model OrderItem {
+  id        String  @id @default(cuid())
+  orderId   String
+  order     Order   @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int     @default(1)
+  price     Float
+}

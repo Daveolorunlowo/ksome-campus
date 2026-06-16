@@ -1,0 +1,51 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+
+
+model User {
+  id             String         @id @default(uuid())
+  name           String
+  email          String         @unique
+  password       String
+  phoneNumber    String
+  role           String         @default("STUDENT")
+  defaultHall    String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  ordersAsUser   Order[]        @relation("UserOrders")
+  ordersAsRunner Order[]        @relation("RunnerOrders")
+  notifications  Notification[]
+}
+
+model Order {
+  id               String      @id @default(uuid())
+  userId           String
+  runnerId         String?
+  orderDetails     String
+  estimatedCost    Float
+  deliveryFee      Float
+  pickupLocation   String
+  deliveryLandmark String
+  paymentMethod    String      @default("online")
+  status           String      @default("PENDING")
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  user             User        @relation("UserOrders", fields: [userId], references: [id])
+  runner           User?       @relation("RunnerOrders", fields: [runnerId], references: [id])
+}
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}

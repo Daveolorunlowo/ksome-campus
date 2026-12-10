@@ -225,7 +225,6 @@ const TRADER_SIGNBOARDS = [
   {
     stall: 'Dave Tech Hub',
     trader: 'Dave O.',
-    dept: '400L Computer Science & Robotics',
     studentId: 'CAMPUS-TECH-04',
     avatar: '👨🏾‍💻',
     headerImage: 'https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=80',
@@ -262,7 +261,6 @@ const TRADER_SIGNBOARDS = [
   {
     stall: 'Campus Thrift & Kicks',
     trader: 'Chidinma K.',
-    dept: '300L Mass Comm & Campus Stylist',
     studentId: 'CAMPUS-FSHN-12',
     avatar: '👩🏾‍🎨',
     headerImage: 'https://images.unsplash.com/photo-1489987707025-afc232f7ea0f?auto=format&fit=crop&w=800&q=80',
@@ -299,7 +297,6 @@ const TRADER_SIGNBOARDS = [
   {
     stall: 'Glow & Hygiene Hub',
     trader: 'Zainab M.',
-    dept: '400L Nursing Science',
     studentId: 'CAMPUS-CARE-02',
     avatar: '👩🏾‍⚕️',
     headerImage: 'https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80',
@@ -402,14 +399,6 @@ export default function HomePage() {
           {/* Left Column */}
           <div className="lg:col-span-7 space-y-6">
             
-            {/* Live Campus Pill */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/90 backdrop-blur-md border border-[#E5DFC9] text-xs font-mono font-bold text-[#14213D] shadow-xs">
-              <span className="w-2 h-2 rounded-full bg-[#0F8B4C] animate-pulse" />
-              <span className="text-[#E63B2E] font-bold">CAMPUS MARKET</span>
-              <span className="text-stone-300">•</span>
-              <span className="text-stone-600 font-medium">Open-Air Student Market</span>
-            </div>
-
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-extrabold text-[#14213D] leading-[1.05] tracking-tight font-display">
               School essentials & wears,<br />
               <span className="text-[#E63B2E]">direct to your hostel door.</span>
@@ -787,45 +776,6 @@ export default function HomePage() {
             ))}
           </div>
 
-          {/* Market Ordering Assurance Footer Strip */}
-          <div className="mt-12 bg-white rounded-2xl border border-[#E5DFC9] p-5 sm:p-6 grid grid-cols-1 md:grid-cols-3 gap-6 shadow-xs">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-red-50 text-[#E63B2E] flex items-center justify-center shrink-0 font-bold text-sm border border-red-100">
-                🧺
-              </div>
-              <div>
-                <h4 className="font-bold text-xs text-[#14213D] uppercase font-mono tracking-wider">Multi-Stall Order Basket</h4>
-                <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                  Mix study fans, kicks, and toiletries from different stalls into one unified order.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-50 text-[#D97706] flex items-center justify-center shrink-0 font-bold text-sm border border-amber-100">
-                🔌
-              </div>
-              <div>
-                <h4 className="font-bold text-xs text-[#14213D] uppercase font-mono tracking-wider">Stall Counter Quality Check</h4>
-                <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                  Every item is bench-tested with multimeters and inspected at the stall counter before packaging.
-                </p>
-              </div>
-            </div>
-
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 text-[#0F8B4C] flex items-center justify-center shrink-0 font-bold text-sm border border-emerald-100">
-                🚪
-              </div>
-              <div>
-                <h4 className="font-bold text-xs text-[#14213D] uppercase font-mono tracking-wider">Hostel Doorstep Delivery</h4>
-                <p className="text-xs text-stone-600 mt-1 leading-relaxed">
-                  Delivered right to your hostel block door. Inspect the item in person before confirming payment.
-                </p>
-              </div>
-            </div>
-          </div>
-
         </div>
       </section>
 
@@ -864,10 +814,6 @@ export default function HomePage() {
 
           {/* Section Heading */}
           <div className="text-center max-w-3xl mx-auto mb-10 space-y-3">
-            <span className="text-xs font-mono font-bold text-[#E63B2E] uppercase tracking-wider inline-flex items-center gap-1.5 bg-red-50 px-3 py-1 rounded-full border border-red-100">
-              <Sparkles className="w-3.5 h-3.5 text-[#E63B2E]" />
-              <span>The Student-Powered Marketplace</span>
-            </span>
             <h2 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-[#14213D] font-display tracking-tight leading-tight">
               Everything you need on campus,<br className="hidden sm:inline" />
               <span className="text-[#E63B2E]">written into one Hive.</span>
@@ -946,49 +892,6 @@ export default function HomePage() {
           </p>
         </div>
 
-        {/* 4-Item Collegiate Trust Pillars */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5 mb-12">
-          <div className="bg-white border border-[#E5DFC9] p-3.5 rounded-2xl flex items-center gap-3 shadow-2xs">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
-              <Zap className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#14213D] font-display">Multimeter Tested</p>
-              <p className="text-[10px] text-stone-500 font-mono">0 dead battery units</p>
-            </div>
-          </div>
-
-          <div className="bg-white border border-[#E5DFC9] p-3.5 rounded-2xl flex items-center gap-3 shadow-2xs">
-            <div className="w-9 h-9 rounded-xl bg-amber-50 text-amber-800 flex items-center justify-center shrink-0 border border-amber-200">
-              <Sparkles className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#14213D] font-display">Curated Fabric & Fit</p>
-              <p className="text-[10px] text-stone-500 font-mono">380gsm heavy fleece</p>
-            </div>
-          </div>
-
-          <div className="bg-white border border-[#E5DFC9] p-3.5 rounded-2xl flex items-center gap-3 shadow-2xs">
-            <div className="w-9 h-9 rounded-xl bg-red-50 text-red-700 flex items-center justify-center shrink-0 border border-red-200">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#14213D] font-display">100% Discreet Drop</p>
-              <p className="text-[10px] text-stone-500 font-mono">Plain sealed packaging</p>
-            </div>
-          </div>
-
-          <div className="bg-white border border-[#E5DFC9] p-3.5 rounded-2xl flex items-center gap-3 shadow-2xs">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center shrink-0 border border-blue-200">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-            <div>
-              <p className="text-xs font-bold text-[#14213D] font-display">Check Before Pay</p>
-              <p className="text-[10px] text-stone-500 font-mono">Doorstep inspection before pay</p>
-            </div>
-          </div>
-        </div>
-
         {/* 3 High-Craft Authentic Stall Cards */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
           {TRADER_SIGNBOARDS.map((tb, idx) => (
@@ -1056,7 +959,7 @@ export default function HomePage() {
                     </h3>
                     
                     <p className="text-xs font-bold text-[#E63B2E] mt-0.5">
-                      {tb.trader} <span className="text-stone-300 font-normal mx-1">•</span> <span className="text-stone-600 font-medium">{tb.dept}</span>
+                      {tb.trader}
                     </p>
 
                     <div className="flex items-center gap-1.5 text-[11px] text-stone-600 font-mono mt-2 bg-[#FAF7F2] border border-[#E5DFC9]/80 px-2.5 py-1.5 rounded-xl">
@@ -1203,14 +1106,6 @@ export default function HomePage() {
             {/* Left Column: Compelling Ordering Action Station */}
             <div className="lg:col-span-7 space-y-6 text-left">
               
-              {/* Ordering Badge Tag */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-black/30 backdrop-blur-md border border-white/20 text-xs font-mono font-bold text-white shadow-inner">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse" />
-                <span className="text-[#FFC400]">CAMPUS MARKET</span>
-                <span className="text-white/40">•</span>
-                <span className="text-emerald-300">Direct Hostel Doorstep Delivery</span>
-              </div>
-
               {/* Punchy Headline */}
               <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-extrabold tracking-tight text-white leading-[1.05] font-display">
                 Need school gear or toiletries <span className="text-[#FFC400] underline decoration-wavy decoration-[#FFC400]/40">right now?</span>

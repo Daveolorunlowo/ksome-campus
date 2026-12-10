@@ -648,7 +648,7 @@ export default function HomePage() {
                 </div>
 
                 <video
-                  src="https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+                  src="/4805615-hd_1920_1080_30fps.mp4"
                   poster="https://images.unsplash.com/photo-1618944847828-82e943c3bdb7?auto=format&fit=crop&w=1200&q=80"
                   autoPlay
                   loop

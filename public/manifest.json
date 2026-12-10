@@ -1,0 +1,18 @@
+{
+  "name": "Trade Hive | Bowen Campus Market",
+  "short_name": "Trade Hive",
+  "description": "Bowen University student flea market, wanted requests, and fast runner deliveries.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F5",
+  "theme_color": "#f2741b",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ],
+  "categories": ["shopping", "productivity", "utilities"]
+}

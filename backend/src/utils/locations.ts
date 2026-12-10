@@ -1,4 +1,4 @@
-export const BOWEN_LOCATIONS = [
+export const CAMPUS_LOCATIONS = [
   "College of Law Complex",
   "College of Computing and Communication Studies Complex",
   "College of Agriculture, Engineering and Science Building",
@@ -12,7 +12,7 @@ export const BOWEN_LOCATIONS = [
   "John Hostel",
   "Mark Hostel",
   "New Female Hostels",
-  "Bowen University Main Gate 1",
+  "Campus Main Gate 1",
   "The Senate Building",
   "Old Administrative Building",
   "Timothy Olagbemiro Library",
@@ -20,7 +20,8 @@ export const BOWEN_LOCATIONS = [
   "College of Health Sciences Complex",
   "Faculty of Humanities Block",
   "Faculty of Social and Management Sciences Block",
-  "Bowen Worship Centre",
+  "Campus Worship Centre",
   "Jubilee Cafeteria",
   "BUPAF Cafeteria"
 ];
+export const BOWEN_LOCATIONS = CAMPUS_LOCATIONS; // backward compat alias if needed

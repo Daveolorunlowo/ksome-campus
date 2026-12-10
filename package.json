@@ -1,9 +1,10 @@
 {
-  "name": "ksome-campus",
+  "name": "trade-hive",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "dev:backend": "npm --prefix backend run dev",
     "build": "next build",
     "start": "next start",
     "lint": "eslint"

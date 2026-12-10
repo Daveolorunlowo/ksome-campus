@@ -5,8 +5,8 @@ import prisma from '../utils/prismaClient';
 import { AppError } from '../utils/appError';
 
 const signToken = (id: string) => {
-  return jwt.sign({ id }, process.env.JWT_SECRET as string, {
-    expiresIn: process.env.JWT_EXPIRES_IN || '90d',
+  return jwt.sign({ id }, (process.env.JWT_SECRET || 'tradehive-secret-key-2026') as jwt.Secret, {
+    expiresIn: (process.env.JWT_EXPIRES_IN || '90d') as any,
   });
 };
 
@@ -18,8 +18,8 @@ export const register = async (
   try {
     const { name, email, password, phoneNumber, role, defaultHall } = req.body;
 
-    if (!email || !email.endsWith('@bowen.edu.ng')) {
-      return next(new AppError('Please provide a valid Bowen University email address', 400));
+    if (!email || !email.includes('@')) {
+      return next(new AppError('Please provide a valid email address', 400));
     }
 
     const existingUser = await prisma.user.findUnique({ where: { email } });

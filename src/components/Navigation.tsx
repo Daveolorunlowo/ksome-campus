@@ -12,10 +12,10 @@ export default function Navigation() {
       <div className="container mx-auto px-4 h-16 flex items-center justify-between">
         {/* Logo */}
         <div className="flex items-center gap-2">
-          <div className="w-8 h-8 bg-brand-orange text-white rounded-md flex items-center justify-center font-bold text-lg">
-            K
+          <div className="w-8 h-8 bg-[#E63B2E] text-white rounded-md flex items-center justify-center font-bold text-lg">
+            T
           </div>
-          <span className="font-bold text-xl tracking-tight text-foreground">KSOME</span>
+          <span className="font-bold text-xl tracking-tight text-foreground font-display">Tradehive</span>
         </div>
 
         {/* Search Bar - hidden on mobile, shown on desktop */}

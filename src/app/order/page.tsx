@@ -1,14 +1,14 @@
 'use client';
 
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
 import { History, Rocket, Plus } from 'lucide-react';
 import { useAppStore } from '@/store/useAppStore';
 import { ordersApi } from '@/lib/api';
 
-const bowenLocations = [
+const campusLocations = [
   "College of Law Complex",
   "College of Computing and Communication Studies Complex",
   "College of Agriculture, Engineering and Science Building",
@@ -22,7 +22,7 @@ const bowenLocations = [
   "John Hostel",
   "Mark Hostel",
   "New Female Hostels",
-  "Bowen University Main Gate 1",
+  "Campus Main Gate 1",
   "The Senate Building",
   "Old Administrative Building",
   "Timothy Olagbemiro Library",
@@ -30,17 +30,32 @@ const bowenLocations = [
   "College of Health Sciences Complex",
   "Faculty of Humanities Block",
   "Faculty of Social and Management Sciences Block",
-  "Bowen Worship Centre",
+  "University Chapel",
   "Jubilee Cafeteria",
   "BUPAF Cafeteria"
 ];
 
-export default function OrderPage() {
+function OrderForm() {
   const router = useRouter();
-  const [source, setSource] = useState(bowenLocations[0]);
-  const [destination, setDestination] = useState(bowenLocations[3]);
-  const [description, setDescription] = useState('');
+  const searchParams = useSearchParams();
+  const paramSource = searchParams?.get('source');
+  const paramDest = searchParams?.get('destination');
+  const paramDesc = searchParams?.get('desc');
+
+  const [source, setSource] = useState(
+    paramSource && campusLocations.includes(paramSource) ? paramSource : campusLocations[22] // Jubilee Cafeteria default
+  );
+  const [destination, setDestination] = useState(
+    paramDest && campusLocations.includes(paramDest) ? paramDest : campusLocations[9] // Luke Hostel default
+  );
+  const [description, setDescription] = useState(paramDesc ? `Need: ${paramDesc}` : '');
   const [paymentMethod, setPaymentMethod] = useState<'online' | 'pod'>('online');
+
+  useEffect(() => {
+    if (paramSource && campusLocations.includes(paramSource)) setSource(paramSource);
+    if (paramDest && campusLocations.includes(paramDest)) setDestination(paramDest);
+    if (paramDesc) setDescription(`Need: ${paramDesc}`);
+  }, [paramSource, paramDest, paramDesc]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,7 +69,12 @@ export default function OrderPage() {
         paymentMethod
       });
       
-      router.push(`/tracking/${newOrderId}`);
+      const createdOrderId = response?.data?.order?.id || response?.order?.id;
+      if (createdOrderId) {
+        router.push(`/tracking/${createdOrderId}`);
+      } else {
+        router.push('/dashboard');
+      }
     } catch (error) {
       console.error('Failed to create order', error);
       alert('Failed to place order. Please try again.');
@@ -64,8 +84,8 @@ export default function OrderPage() {
   return (
     <div className="max-w-6xl mx-auto px-6 py-8">
       <div className="mb-8">
-        <h1 className="text-3xl font-black text-[var(--color-brand-orange)]">Launch a New Run</h1>
-        <p className="text-gray-500 font-medium">Quick, reliable delivery across Bowen University campus.</p>
+        <h1 className="text-3xl font-black text-[#14213D] font-display">Place a Custom Order</h1>
+        <p className="text-gray-500 font-medium">Quick, reliable delivery directly to your hostel room on campus.</p>
       </div>
 
       <div className="grid md:grid-cols-[1fr_380px] gap-8">
@@ -84,7 +104,7 @@ export default function OrderPage() {
                   onChange={(e) => setSource(e.target.value)}
                 >
                   <option value="" disabled>Where is the item?</option>
-                  {bowenLocations.map((loc) => (
+                  {campusLocations.map((loc) => (
                     <option key={`src-${loc}`} value={loc}>{loc}</option>
                   ))}
                 </select>
@@ -100,7 +120,7 @@ export default function OrderPage() {
                   onChange={(e) => setDestination(e.target.value)}
                 >
                   <option value="" disabled>Where should we take it?</option>
-                  {bowenLocations.map((loc) => (
+                  {campusLocations.map((loc) => (
                     <option key={`dest-${loc}`} value={loc}>{loc}</option>
                   ))}
                 </select>
@@ -114,7 +134,7 @@ export default function OrderPage() {
               <textarea 
                 required
                 className="w-full p-4 bg-gray-50 border border-gray-200 rounded-xl min-h-[140px] focus:ring-2 focus:ring-[var(--color-brand-orange)] outline-none text-gray-900 transition-all resize-none placeholder:text-gray-400 font-medium"
-                placeholder="Example: 2 Meatpies and a cold Coke from Buttery 1"
+                placeholder="Example: 12-Hour Rechargeable Study Fan, Type-C Cable, or Sanitary Pack"
                 value={description}
                 onChange={(e) => setDescription(e.target.value)}
               />
@@ -139,7 +159,7 @@ export default function OrderPage() {
                   </div>
                   <div className="ml-3">
                     <span className="block text-sm font-bold text-gray-900">Cash/Transfer on Delivery</span>
-                    <span className="block text-xs text-gray-500 mt-0.5">Pay the runner directly</span>
+                    <span className="block text-xs text-gray-500 mt-0.5">Pay upon hostel doorway inspection</span>
                   </div>
                 </label>
               </div>
@@ -147,7 +167,7 @@ export default function OrderPage() {
 
             <div className="pt-4">
               <Button type="submit" variant="primary" className="w-full h-14 text-lg rounded-xl gap-2 shadow-[0_8px_20px_rgba(255,90,0,0.25)]">
-                <Rocket className="w-5 h-5" /> Launch Run
+                <Rocket className="w-5 h-5" /> Place Order Now
               </Button>
             </div>
           </form>
@@ -194,14 +214,26 @@ export default function OrderPage() {
             </div>
             <div className="absolute bottom-4 left-4 right-4 bg-white/90 backdrop-blur-sm p-3 rounded-lg border border-white/20">
               <div className="flex items-center space-x-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-orange-500 animate-pulse" />
-                <span className="font-bold text-sm text-gray-900">12 Runners Online</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="font-bold text-sm text-gray-900">Campus Delivery Active</span>
               </div>
-              <p className="text-[10px] text-gray-600 mt-0.5 ml-4">Estimated delivery time: 15-20 mins</p>
+              <p className="text-[10px] text-gray-600 mt-0.5 ml-4">Estimated delivery to your hostel: 15-20 mins</p>
             </div>
           </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function OrderPage() {
+  return (
+    <Suspense fallback={
+      <div className="max-w-6xl mx-auto px-6 py-16 text-center text-stone-500 font-medium">
+        Loading order form...
+      </div>
+    }>
+      <OrderForm />
+    </Suspense>
   );
 }

@@ -17,7 +17,7 @@ export type ActiveOrder = {
   items: CartItem[];
   status: OrderState;
   eta?: string;
-  runner?: {
+  seller?: {
     name: string;
     phone: string;
   };
@@ -29,6 +29,10 @@ interface AppState {
   removeFromCart: (id: string) => void;
   clearCart: () => void;
   
+  lastAddedItem: CartItem | null;
+  cartAnimationKey: number;
+  clearLastAddedItem: () => void;
+
   activeOrder: ActiveOrder | null;
   placeOrder: (instructions: string, paymentMethod: string) => void;
   simulateOrderProgress: () => void;
@@ -36,9 +40,17 @@ interface AppState {
 
 export const useAppStore = create<AppState>((set, get) => ({
   cart: [],
+  lastAddedItem: null,
+  cartAnimationKey: 0,
+  clearLastAddedItem: () => set({ lastAddedItem: null }),
+
   addToCart: (item) => {
     const newItem = { ...item, id: Math.random().toString(36).substr(2, 9) };
-    set((state) => ({ cart: [...state.cart, newItem] }));
+    set((state) => ({ 
+      cart: [...state.cart, newItem],
+      lastAddedItem: newItem,
+      cartAnimationKey: Date.now()
+    }));
   },
   removeFromCart: (id) => {
     set((state) => ({ cart: state.cart.filter((item) => item.id !== id) }));
@@ -62,7 +74,7 @@ export const useAppStore = create<AppState>((set, get) => ({
   
   simulateOrderProgress: () => {
     setTimeout(() => {
-      set((state) => (state.activeOrder ? { activeOrder: { ...state.activeOrder, status: 'ACCEPTED', runner: { name: 'John Doe', phone: '08123456789' } } } : state));
+      set((state) => (state.activeOrder ? { activeOrder: { ...state.activeOrder, status: 'ACCEPTED', seller: { name: 'Basira Produce (Stall 4)', phone: '08123456789' } } } : state));
     }, 5000);
 
     setTimeout(() => {

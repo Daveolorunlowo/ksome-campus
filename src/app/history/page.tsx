@@ -6,8 +6,6 @@ import { Button } from '@/components/ui/Button';
 import { Settings, CreditCard, Bell, LogOut, CheckCircle, XCircle } from 'lucide-react';
 
 export default function HistoryPage() {
-  const pastOrders = useAppStore((state) => state.pastOrders);
-
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
       <div className="grid md:grid-cols-[280px_1fr] gap-8">
@@ -18,13 +16,13 @@ export default function HistoryPage() {
             <div className="w-24 h-24 bg-[var(--color-brand-orange)] rounded-full mx-auto mb-4 flex items-center justify-center text-4xl text-white font-bold shadow-lg">
               AB
             </div>
-            <h2 className="text-xl font-black text-gray-900">Alex Bowen</h2>
+            <h2 className="text-xl font-black text-gray-900">Alex David</h2>
             <p className="text-gray-500 text-sm">Computer Science, 300L</p>
             
             <div className="flex justify-between border-t border-gray-100 mt-6 pt-6">
               <div className="text-center">
                 <p className="text-2xl font-black text-gray-900">42</p>
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total Runs</p>
+                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Total Orders</p>
               </div>
               <div className="text-center">
                 <p className="text-2xl font-black text-[var(--color-brand-orange)]">850</p>
@@ -69,9 +67,9 @@ export default function HistoryPage() {
 
           <div className="space-y-4">
             {[
-              { id: 'KS-8492', desc: 'Jollof Rice & Plantain', date: 'Oct 24, 2026', total: '₦2,500', status: 'Completed', runner: 'Tunde' },
-              { id: 'KS-8390', desc: 'Cold Stone Ice Cream', date: 'Oct 19, 2026', total: '₦4,500', status: 'Cancelled', runner: '-' },
-              { id: 'KS-8311', desc: 'Groceries from Campus Mart', date: 'Oct 15, 2026', total: '₦8,900', status: 'Completed', runner: 'Blessing' },
+              { id: 'KS-8492', desc: 'Jollof Rice & Plantain', date: 'Oct 24, 2026', total: '₦2,500', status: 'Completed', seller: 'BBS Cafeteria' },
+              { id: 'KS-8390', desc: 'Cold Stone Ice Cream', date: 'Oct 19, 2026', total: '₦4,500', status: 'Cancelled', seller: '-' },
+              { id: 'KS-8311', desc: 'Groceries from Campus Mart', date: 'Oct 15, 2026', total: '₦8,900', status: 'Completed', seller: 'Campus Mart' },
             ].map((order, i) => (
               <Card key={i} className="p-6 border-gray-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between group hover:border-[var(--color-brand-orange)] transition-colors">
                 <div className="flex items-start space-x-4 mb-4 md:mb-0">
@@ -81,7 +79,7 @@ export default function HistoryPage() {
                   <div>
                     <h3 className="font-bold text-gray-900">{order.desc}</h3>
                     <p className="text-sm text-gray-500 mt-1">
-                      Order #{order.id} • {order.date} • Runner: {order.runner}
+                      Order #{order.id} • {order.date} • Seller: {order.seller}
                     </p>
                     <span className={`inline-block mt-2 px-2 py-1 text-[10px] font-bold rounded ${order.status === 'Completed' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'} uppercase tracking-wider`}>
                       {order.status}

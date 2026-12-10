@@ -56,7 +56,7 @@ export default function CartDrawer() {
             {/* Delivery Info */}
             <div className="px-6 py-4 flex items-center justify-between bg-gray-50 border-b border-gray-100 text-sm">
               <div className="flex items-center text-brand-green font-medium">
-                <MapPin size={16} className="mr-1" /> Arriving at Bowen Hall
+                <MapPin size={16} className="mr-1" /> Arriving at Campus Hall
               </div>
               <div className="flex items-center text-brand-orange font-bold">
                 <Clock size={16} className="mr-1" /> 15 mins
@@ -148,7 +148,7 @@ export default function CartDrawer() {
                   Confirm & Track
                 </button>
                 <p className="text-center text-xs text-gray-400 mt-4">
-                  Secure encrypted transaction by KSOME Pay
+                  Secure encrypted transaction by Tradehive Pay
                 </p>
               </div>
             )}

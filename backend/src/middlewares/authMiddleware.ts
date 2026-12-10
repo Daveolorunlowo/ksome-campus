@@ -28,15 +28,18 @@ export const protect = async (
       mockUser = await prisma.user.create({
         data: {
           id: 'test-user-id',
-          name: 'Alex Bowen',
-          email: 'alex.bowen@student.bowen.edu.ng',
+          name: 'Alex David',
+          email: 'alex.david@student.campus.edu.ng',
           password: 'hashedpassword',
           phoneNumber: '+234 800 000 0000',
           role: 'STUDENT',
         }
       });
     }
-    req.user = mockUser;
+    req.user = {
+      ...mockUser,
+      role: 'ADMIN', // Grants both STUDENT and RUNNER permissions in dev bypass
+    };
     next();
   } catch (error) {
     next(new AppError('Invalid token or token expired', 401));

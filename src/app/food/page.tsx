@@ -60,7 +60,7 @@ export default function FoodPage() {
           <option value="Female Hostel A">Female Hostel A</option>
           <option value="College of Law Complex">College of Law Complex</option>
           <option value="Main Cafeteria">Main Cafeteria</option>
-          {/* We can add more options from bowenLocations here, just hardcoding a few for UI */}
+          {/* Campus locations options */}
         </select>
       </div>
 

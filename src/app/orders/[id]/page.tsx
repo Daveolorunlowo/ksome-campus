@@ -47,7 +47,7 @@ export default function OrderTrackerPage() {
         <Link href="/" className="p-2 -ml-2 text-brand-orange hover:bg-orange-50 rounded-full transition-colors">
           <ArrowLeft size={24} />
         </Link>
-        <h1 className="font-bold text-lg text-brand-orange tracking-tight uppercase">KSOME</h1>
+        <h1 className="font-bold text-lg text-brand-orange tracking-tight uppercase font-display">Tradehive</h1>
         <div className="w-10 h-10 bg-gray-200 rounded-full overflow-hidden border-2 border-brand-orange">
           <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=200&q=80" alt="Profile" className="w-full h-full object-cover" />
         </div>

@@ -4,10 +4,11 @@ import jwt from 'jsonwebtoken';
 import { randomBytes } from 'crypto';
 import prisma from '../utils/prismaClient';
 import { AppError } from '../utils/appError';
+import { getJwtSecret } from '../utils/jwt';
 
 const signToken = (id: string) => {
-  return jwt.sign({ id }, (process.env.JWT_SECRET || 'tradehive-secret-key-2026') as jwt.Secret, {
-    expiresIn: (process.env.JWT_EXPIRES_IN || '90d') as any,
+  return jwt.sign({ id }, getJwtSecret(), {
+    expiresIn: (process.env.JWT_EXPIRES_IN || '90d') as jwt.SignOptions['expiresIn'],
   });
 };
 
@@ -224,9 +225,31 @@ export const deleteMe = async (
 
     const deletedEmail = `deleted-${req.user!.id}@deleted.tradehive.invalid`;
     const password = await bcrypt.hash(randomBytes(32).toString('hex'), 12);
+    const originalName = req.user!.name;
+    const originalPhone = req.user!.phoneNumber;
 
     await prisma.$transaction([
       prisma.notification.deleteMany({ where: { userId: req.user!.id } }),
+      prisma.product.updateMany({
+        where: { sellerName: originalName, sellerPhone: originalPhone },
+        data: { sellerName: 'Deleted Account', sellerDepartment: '', sellerPhone: '' },
+      }),
+      prisma.offer.updateMany({
+        where: { buyerName: originalName, buyerPhone: originalPhone },
+        data: { buyerName: 'Deleted Account', buyerPhone: '' },
+      }),
+      prisma.wantedRequest.updateMany({
+        where: { requesterName: originalName, requesterPhone: originalPhone },
+        data: { requesterName: 'Deleted Account', requesterDepartment: '', requesterPhone: '' },
+      }),
+      prisma.chatThread.updateMany({
+        where: { buyerName: originalName, buyerPhone: originalPhone },
+        data: { buyerName: 'Deleted Account', buyerPhone: '' },
+      }),
+      prisma.chatThread.updateMany({
+        where: { sellerName: originalName, sellerPhone: originalPhone },
+        data: { sellerName: 'Deleted Account', sellerPhone: '' },
+      }),
       prisma.user.update({
         where: { id: req.user!.id },
         data: {

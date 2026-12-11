@@ -69,7 +69,7 @@ function OrderForm() {
         paymentMethod
       });
       
-      const createdOrderId = response?.data?.order?.id || response?.order?.id;
+      const createdOrderId = response.data.order.id;
       if (createdOrderId) {
         router.push(`/tracking/${createdOrderId}`);
       } else {

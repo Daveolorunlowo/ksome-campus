@@ -18,6 +18,12 @@ app.use(express_1.default.json());
 app.use('/api/auth', authRoutes_1.default);
 app.use('/api/orders', orderRoutes_1.default);
 app.use('/api/locations', locationRoutes_1.default);
+app.get('/', (_req, res) => {
+    res.status(200).json({
+        status: 'success',
+        message: 'API is running',
+    });
+});
 // Handle unhandled routes
 app.all('*', (req, res, next) => {
     next(new appError_1.AppError(`Can't find ${req.originalUrl} on this server!`, 404));

@@ -9,8 +9,9 @@ const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const crypto_1 = require("crypto");
 const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
 const appError_1 = require("../utils/appError");
+const jwt_1 = require("../utils/jwt");
 const signToken = (id) => {
-    return jsonwebtoken_1.default.sign({ id }, (process.env.JWT_SECRET || 'tradehive-secret-key-2026'), {
+    return jsonwebtoken_1.default.sign({ id }, (0, jwt_1.getJwtSecret)(), {
         expiresIn: (process.env.JWT_EXPIRES_IN || '90d'),
     });
 };
@@ -179,8 +180,30 @@ const deleteMe = async (req, res, next) => {
         }
         const deletedEmail = `deleted-${req.user.id}@deleted.tradehive.invalid`;
         const password = await bcrypt_1.default.hash((0, crypto_1.randomBytes)(32).toString('hex'), 12);
+        const originalName = req.user.name;
+        const originalPhone = req.user.phoneNumber;
         await prismaClient_1.default.$transaction([
             prismaClient_1.default.notification.deleteMany({ where: { userId: req.user.id } }),
+            prismaClient_1.default.product.updateMany({
+                where: { sellerName: originalName, sellerPhone: originalPhone },
+                data: { sellerName: 'Deleted Account', sellerDepartment: '', sellerPhone: '' },
+            }),
+            prismaClient_1.default.offer.updateMany({
+                where: { buyerName: originalName, buyerPhone: originalPhone },
+                data: { buyerName: 'Deleted Account', buyerPhone: '' },
+            }),
+            prismaClient_1.default.wantedRequest.updateMany({
+                where: { requesterName: originalName, requesterPhone: originalPhone },
+                data: { requesterName: 'Deleted Account', requesterDepartment: '', requesterPhone: '' },
+            }),
+            prismaClient_1.default.chatThread.updateMany({
+                where: { buyerName: originalName, buyerPhone: originalPhone },
+                data: { buyerName: 'Deleted Account', buyerPhone: '' },
+            }),
+            prismaClient_1.default.chatThread.updateMany({
+                where: { sellerName: originalName, sellerPhone: originalPhone },
+                data: { sellerName: 'Deleted Account', sellerPhone: '' },
+            }),
             prismaClient_1.default.user.update({
                 where: { id: req.user.id },
                 data: {

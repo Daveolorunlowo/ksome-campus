@@ -6,6 +6,7 @@ import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import BottomNav from '@/components/BottomNav';
 import { BasketNotification } from '@/components/ui/BasketNotification';
+import { useAuthStore } from '@/store/useAuthStore';
 
 interface ShellLayoutProps {
   children: React.ReactNode;
@@ -13,6 +14,11 @@ interface ShellLayoutProps {
 
 export const ShellLayout: React.FC<ShellLayoutProps> = ({ children }) => {
   const pathname = usePathname();
+  const hydrateAuth = useAuthStore((state) => state.hydrate);
+
+  React.useEffect(() => {
+    hydrateAuth();
+  }, [hydrateAuth]);
 
   // Pages that should NOT have header, footer, or bottom navigation
   const isAuthPage = pathname === '/login' || pathname === '/signup' || pathname?.startsWith('/login/') || pathname?.startsWith('/signup/');

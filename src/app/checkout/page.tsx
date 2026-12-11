@@ -52,7 +52,7 @@ export default function CheckoutPage() {
         paymentMethod: paymentMethod === 'escrow' ? 'paystack_escrow' : paymentMethod
       });
 
-      const orderId = res?.data?.order?.id || res?.order?.id;
+      const orderId = res.data.order.id;
 
       // If student chose Escrow, initialize the escrow hold & generate 4-digit handover OTP
       if (paymentMethod === 'escrow' && orderId) {

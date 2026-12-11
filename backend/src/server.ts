@@ -1,6 +1,9 @@
 import dotenv from 'dotenv';
 dotenv.config();
 
+import { getJwtSecret } from './utils/jwt';
+getJwtSecret();
+
 import app from './app';
 
 const port = process.env.PORT || 5000;

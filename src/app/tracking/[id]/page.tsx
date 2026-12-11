@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { useAppStore } from '@/store/useAppStore';
+import { ApiOrder, escrowApi, ordersApi } from '@/lib/api';
 import { 
   Search, 
   MapPin, 
@@ -29,7 +30,7 @@ const steps = [
 export default function TrackingPage() {
   const { id } = useParams();
   const orderId = typeof id === 'string' ? id : '';
-  const [activeOrder, setActiveOrder] = useState<any>(null);
+  const [activeOrder, setActiveOrder] = useState<ApiOrder | null>(null);
   const [loading, setLoading] = useState(true);
   const [copiedOtp, setCopiedOtp] = useState(false);
   const [isActivatingEscrow, setIsActivatingEscrow] = useState(false);
@@ -38,9 +39,8 @@ export default function TrackingPage() {
     if (!orderId) return;
     const fetchOrder = async () => {
       try {
-        const { ordersApi } = await import('@/lib/api');
         const res = await ordersApi.getOrder(orderId);
-        setActiveOrder(res?.data?.order || res?.order);
+        setActiveOrder(res.data.order);
       } catch (err) {
         console.error(err);
       } finally {
@@ -58,14 +58,13 @@ export default function TrackingPage() {
     if (!orderId) return;
     setIsActivatingEscrow(true);
     try {
-      const { escrowApi } = await import('@/lib/api');
       const res = await escrowApi.initialize(orderId);
-      setActiveOrder((prev: any) => ({
+      setActiveOrder((prev) => prev ? {
         ...prev,
         escrowStatus: 'HELD_IN_ESCROW',
         pickupOtp: res.data.pickupOtp,
         paystackRef: res.data.paystackRef,
-      }));
+      } : prev);
     } catch (err) {
       console.error(err);
       alert('Failed to initialize escrow');

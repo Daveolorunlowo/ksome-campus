@@ -12,18 +12,9 @@ import {
   ShoppingBag,
   UserRound,
 } from 'lucide-react';
-import { ApiError, authApi, ordersApi } from '@/lib/api';
+import { useAccountPreferences } from '@/lib/accountPreferences';
+import { ApiError, ApiUser, authApi, ordersApi, ApiOrder } from '@/lib/api';
 import { UserProfile, useAuthStore } from '@/store/useAuthStore';
-
-interface AccountOrder {
-  id: string;
-  orderDetails: string;
-  estimatedCost: number;
-  deliveryFee: number;
-  status: string;
-  createdAt: string;
-  deliveryLandmark: string;
-}
 
 const activeStatuses = new Set(['PENDING', 'ACCEPTED', 'IN_TRANSIT']);
 const completedStatuses = new Set(['DELIVERED', 'COMPLETED']);
@@ -35,20 +26,23 @@ const formatMoney = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value);
 
-const normalizeUser = (apiUser: Awaited<ReturnType<typeof authApi.me>>['data']['user']): UserProfile => ({
+const normalizeUser = (apiUser: ApiUser): UserProfile => ({
   ...apiUser,
   role: apiUser.role === 'SELLER' || apiUser.role === 'RUNNER' ? 'SELLER' : 'BUYER',
 });
 
 export default function DashboardPage() {
   const router = useRouter();
-  const { user, isAuthenticated, logout, updateUser } = useAuthStore();
-  const [orders, setOrders] = useState<AccountOrder[]>([]);
+  const { user, isAuthenticated, hasHydrated, logout, updateUser } = useAuthStore();
+  const [orders, setOrders] = useState<ApiOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const preferences = useAccountPreferences();
+  const userId = user?.id;
 
   useEffect(() => {
-    if (!isAuthenticated || !user) {
+    if (!hasHydrated) return;
+    if (!isAuthenticated || !userId) {
       router.replace('/login?redirect=%2Fdashboard');
       return;
     }
@@ -94,19 +88,21 @@ export default function DashboardPage() {
     return () => {
       active = false;
     };
-  }, [isAuthenticated, user?.id, logout, router, updateUser]);
+  }, [hasHydrated, isAuthenticated, userId, logout, router, updateUser]);
 
   const orderStats = useMemo(() => ({
     total: orders.length,
     active: orders.filter((order) => activeStatuses.has(order.status)).length,
     completed: orders.filter((order) => completedStatuses.has(order.status)).length,
-    spend: orders.reduce((total, order) => total + order.estimatedCost + order.deliveryFee, 0),
+    spend: orders
+      .filter((order) => completedStatuses.has(order.status))
+      .reduce((total, order) => total + order.estimatedCost + order.deliveryFee, 0),
   }), [orders]);
 
-  if (!user || !isAuthenticated) return null;
+  if (!hasHydrated || !user || !isAuthenticated) return null;
 
   return (
-    <main className="min-h-screen bg-[#FAF7F2] px-4 py-8 sm:px-6 sm:py-12">
+    <div className="min-h-screen bg-[#FAF7F2] px-4 py-8 sm:px-6 sm:py-12">
       <div className="mx-auto max-w-6xl">
         <div className="mb-8 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
           <div>
@@ -131,11 +127,13 @@ export default function DashboardPage() {
           </div>
         )}
 
-        <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4" aria-label="Account overview">
-          <StatCard label="Total orders" value={loading ? '—' : String(orderStats.total)} icon={<Package />} />
-          <StatCard label="In progress" value={loading ? '—' : String(orderStats.active)} icon={<Clock3 />} />
-          <StatCard label="Completed" value={loading ? '—' : String(orderStats.completed)} icon={<ShoppingBag />} />
-          <StatCard label="Order spend" value={loading ? '—' : formatMoney(orderStats.spend)} icon={<ArrowRight />} />
+        <section className={`grid gap-4 md:grid-cols-2 ${preferences.showOrderSpend ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`} aria-label="Account overview">
+          <StatCard compact={preferences.compactDashboard} label="Total orders" value={loading ? '—' : String(orderStats.total)} icon={<Package />} />
+          <StatCard compact={preferences.compactDashboard} label="In progress" value={loading ? '—' : String(orderStats.active)} icon={<Clock3 />} />
+          <StatCard compact={preferences.compactDashboard} label="Completed" value={loading ? '—' : String(orderStats.completed)} icon={<ShoppingBag />} />
+          {preferences.showOrderSpend && (
+            <StatCard compact={preferences.compactDashboard} label="Completed spend" value={loading ? '—' : formatMoney(orderStats.spend)} icon={<ArrowRight />} />
+          )}
         </section>
 
         <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(280px,0.8fr)]">
@@ -225,13 +223,13 @@ export default function DashboardPage() {
           </aside>
         </div>
       </div>
-    </main>
+    </div>
   );
 }
 
-function StatCard({ label, value, icon }: { label: string; value: string; icon: React.ReactNode }) {
+function StatCard({ label, value, icon, compact }: { label: string; value: string; icon: React.ReactNode; compact: boolean }) {
   return (
-    <div className="rounded-2xl border border-[#E5DFC9] bg-white p-5 shadow-sm">
+    <div className={`rounded-2xl border border-[#E5DFC9] bg-white shadow-sm ${compact ? 'p-4' : 'p-5'}`}>
       <div className="flex items-center justify-between">
         <p className="text-xs font-semibold text-stone-500">{label}</p>
         <span className="text-[#E63B2E]">{icon}</span>

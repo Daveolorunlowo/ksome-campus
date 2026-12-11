@@ -17,7 +17,48 @@ export interface ApiUser {
   createdAt?: string;
 }
 
-export const apiClient = async <T = any>(endpoint: string, options: RequestInit = {}): Promise<T> => {
+export interface ApiOrder {
+  id: string;
+  userId: string;
+  runnerId?: string | null;
+  orderDetails: string;
+  estimatedCost: number;
+  deliveryFee: number;
+  pickupLocation: string;
+  deliveryLandmark: string;
+  paymentMethod: string;
+  status: string;
+  escrowStatus: string;
+  pickupOtp?: string | null;
+  paystackRef?: string | null;
+  paidAt?: string | null;
+  disbursedAt?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+interface ApiOrderResponse {
+  status: string;
+  data: { order: ApiOrder };
+}
+
+interface ApiOrdersResponse {
+  status: string;
+  results: number;
+  data: { orders: ApiOrder[] };
+}
+
+interface EscrowResponse {
+  status: string;
+  data: {
+    pickupOtp: string;
+    escrowStatus: string;
+    paystackRef: string;
+    order: ApiOrder;
+  };
+}
+
+export const apiClient = async <T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> => {
   const url = `${API_BASE_URL}${endpoint}`;
 
   const headers = new Headers(options.headers);
@@ -50,22 +91,22 @@ export const ordersApi = {
     pickupLocation: string;
     deliveryLandmark: string;
     paymentMethod: string;
-  }) => apiClient('/orders/create', {
+  }) => apiClient<ApiOrderResponse>('/orders/create', {
     method: 'POST',
     body: JSON.stringify(data)
   }),
 
-  getOrder: (id: string) => apiClient(`/orders/${id}`),
+  getOrder: (id: string) => apiClient<ApiOrderResponse>(`/orders/${id}`),
 
-  getPending: () => apiClient('/orders/available'),
+  getPending: () => apiClient<ApiOrdersResponse>('/orders/available'),
   
-  getMyHistory: () => apiClient('/orders/history'),
+  getMyHistory: () => apiClient<ApiOrdersResponse>('/orders/history'),
   
-  accept: (orderId: string) => apiClient(`/orders/${orderId}/accept`, {
+  accept: (orderId: string) => apiClient<ApiOrderResponse>(`/orders/${orderId}/accept`, {
     method: 'PATCH'
   }),
 
-  updateStatus: (orderId: string, status: string) => apiClient(`/orders/${orderId}/status`, {
+  updateStatus: (orderId: string, status: string) => apiClient<ApiOrderResponse>(`/orders/${orderId}/status`, {
     method: 'PATCH',
     body: JSON.stringify({ status })
   }),
@@ -74,29 +115,33 @@ export const ordersApi = {
 export const escrowApi = {
   // Initialize Paystack escrow & get 4-digit pickup code
   initialize: (orderId: string, email?: string) => 
-    apiClient(`/orders/${orderId}/escrow/init`, {
+    apiClient<EscrowResponse>(`/orders/${orderId}/escrow/init`, {
       method: 'POST',
       body: JSON.stringify({ email: email || 'student@campus.edu' })
     }),
 
   // Seller verifies 4-digit code provided by buyer upon item handover to release payment
   verifyOtp: (orderId: string, otp: string) =>
-    apiClient(`/orders/${orderId}/escrow/verify-otp`, {
+    apiClient<{ status: string; data: { order: ApiOrder } }>(`/orders/${orderId}/escrow/verify-otp`, {
       method: 'POST',
       body: JSON.stringify({ otp })
     }),
 
   getEscrow: (orderId: string) => 
-    apiClient(`/orders/${orderId}/escrow`),
+    apiClient<{ status: string; data: Partial<ApiOrder> & { id: string } }>(`/orders/${orderId}/escrow`),
 };
 
 export const marketApi = {
   getProducts: (params?: { category?: string; location?: string; search?: string; sort?: string }) => {
-    const query = new URLSearchParams(params as any).toString();
-    return apiClient(`/market/products${query ? `?${query}` : ''}`);
+    const query = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+      if (value) query.set(key, value);
+    });
+    const search = query.toString();
+    return apiClient(`/market/products${search ? `?${search}` : ''}`);
   },
 
-  createProduct: (data: any) => 
+  createProduct: (data: Record<string, unknown>) =>
     apiClient('/market/products', {
       method: 'POST',
       body: JSON.stringify(data)
@@ -116,7 +161,7 @@ export const marketApi = {
 
   getWanted: () => apiClient('/market/wanted'),
 
-  createWanted: (data: any) =>
+  createWanted: (data: Record<string, unknown>) =>
     apiClient('/market/wanted', {
       method: 'POST',
       body: JSON.stringify(data)
@@ -155,13 +200,13 @@ export const authApi = {
   }),
 
   changePassword: (data: { currentPassword: string; newPassword: string }) =>
-    apiClient('/auth/me/password', {
+    apiClient<{ status: string; message: string }>('/auth/me/password', {
       method: 'PATCH',
       body: JSON.stringify(data),
     }),
 
   deleteAccount: (data: { currentPassword: string; confirmation: 'DELETE' }) =>
-    apiClient('/auth/me', {
+    apiClient<{ status: string; message: string }>('/auth/me', {
       method: 'DELETE',
       body: JSON.stringify(data),
     }),

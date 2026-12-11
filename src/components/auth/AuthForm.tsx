@@ -42,7 +42,7 @@ const CAMPUS_HALLS = [
 export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'login' }) => {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get('redirect') || '/';
+  const redirectPath = searchParams.get('redirect') || '/dashboard';
 
   const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
   const [showPassword, setShowPassword] = useState(false);
@@ -120,7 +120,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'login' }) => 
         setAuthLogin({ ...apiUser, role: userRole }, authData.token);
         setSuccessMessage('Welcome back to Tradehive! Redirecting to your dashboard...');
         setTimeout(() => {
-          router.push('/dashboard');
+          router.push(redirectPath);
         }, 600);
       } else {
         const authData = await authApi.register({
@@ -134,11 +134,11 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'login' }) => 
         setAuthLogin({ ...authData.data.user, role }, authData.token);
         setSuccessMessage('Account created successfully! Preparing your custom dashboard...');
         setTimeout(() => {
-          router.push('/dashboard');
+          router.push(redirectPath);
         }, 700);
       }
-    } catch (err: any) {
-      setErrorMessage(err.message || 'Authentication error. Please try again.');
+    } catch (err: unknown) {
+      setErrorMessage(err instanceof Error ? err.message : 'Authentication error. Please try again.');
     } finally {
       setLoading(false);
     }

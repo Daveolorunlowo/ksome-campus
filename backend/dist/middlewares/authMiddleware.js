@@ -7,6 +7,7 @@ exports.restrictTo = exports.protect = void 0;
 const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const appError_1 = require("../utils/appError");
 const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
+const jwt_1 = require("../utils/jwt");
 const protect = async (req, res, next) => {
     const authorization = req.headers.authorization;
     if (!authorization || !authorization.startsWith('Bearer ')) {
@@ -14,7 +15,7 @@ const protect = async (req, res, next) => {
     }
     let payload;
     try {
-        const verified = jsonwebtoken_1.default.verify(authorization.slice('Bearer '.length), process.env.JWT_SECRET || 'tradehive-secret-key-2026');
+        const verified = jsonwebtoken_1.default.verify(authorization.slice('Bearer '.length), (0, jwt_1.getJwtSecret)());
         if (typeof verified === 'string' || typeof verified.id !== 'string') {
             return next(new appError_1.AppError('Invalid token or token expired', 401));
         }

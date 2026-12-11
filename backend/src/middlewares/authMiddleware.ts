@@ -3,6 +3,7 @@ import jwt from 'jsonwebtoken';
 import { User } from '@prisma/client';
 import { AppError } from '../utils/appError';
 import prisma from '../utils/prismaClient';
+import { getJwtSecret } from '../utils/jwt';
 
 interface JwtPayload {
   id: string;
@@ -30,7 +31,7 @@ export const protect = async (
   try {
     const verified = jwt.verify(
       authorization.slice('Bearer '.length),
-      process.env.JWT_SECRET || 'tradehive-secret-key-2026'
+      getJwtSecret()
     );
     if (typeof verified === 'string' || typeof verified.id !== 'string') {
       return next(new AppError('Invalid token or token expired', 401));

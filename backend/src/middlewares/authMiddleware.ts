@@ -1,5 +1,6 @@
 import { Request, Response, NextFunction } from 'express';
 import jwt from 'jsonwebtoken';
+import { User } from '@prisma/client';
 import { AppError } from '../utils/appError';
 import prisma from '../utils/prismaClient';
 
@@ -7,11 +8,10 @@ interface JwtPayload {
   id: string;
 }
 
-// Extend Express Request object to include user
 declare global {
   namespace Express {
     interface Request {
-      user?: any;
+      user?: User;
     }
   }
 }
@@ -21,28 +21,35 @@ export const protect = async (
   res: Response,
   next: NextFunction
 ) => {
+  const authorization = req.headers.authorization;
+  if (!authorization || !authorization.startsWith('Bearer ')) {
+    return next(new AppError('Please log in to access this resource', 401));
+  }
+
+  let payload: JwtPayload;
   try {
-    // DEVELOPMENT BYPASS
-    let mockUser = await prisma.user.findFirst();
-    if (!mockUser) {
-      mockUser = await prisma.user.create({
-        data: {
-          id: 'test-user-id',
-          name: 'Alex David',
-          email: 'alex.david@student.campus.edu.ng',
-          password: 'hashedpassword',
-          phoneNumber: '+234 800 000 0000',
-          role: 'STUDENT',
-        }
-      });
+    const verified = jwt.verify(
+      authorization.slice('Bearer '.length),
+      process.env.JWT_SECRET || 'tradehive-secret-key-2026'
+    );
+    if (typeof verified === 'string' || typeof verified.id !== 'string') {
+      return next(new AppError('Invalid token or token expired', 401));
     }
-    req.user = {
-      ...mockUser,
-      role: 'ADMIN', // Grants both STUDENT and RUNNER permissions in dev bypass
-    };
-    next();
+    payload = verified as JwtPayload;
   } catch (error) {
-    next(new AppError('Invalid token or token expired', 401));
+    return next(new AppError('Invalid token or token expired', 401));
+  }
+
+  try {
+    const user = await prisma.user.findUnique({ where: { id: payload.id } });
+    if (!user || user.role === 'DELETED') {
+      return next(new AppError('This account is no longer available', 401));
+    }
+
+    req.user = user;
+    return next();
+  } catch (error) {
+    return next(error);
   }
 };
 

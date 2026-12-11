@@ -1,30 +1,45 @@
 export const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api';
 
-export const apiClient = async (endpoint: string, options: RequestInit = {}) => {
-  const url = `${API_BASE_URL}${endpoint}`;
-  
-  let token = 'fake-dev-token';
-  if (typeof window !== 'undefined') {
-    try {
-      const saved = localStorage.getItem('tradehive_auth_token');
-      if (saved) token = saved;
-    } catch {}
+export class ApiError extends Error {
+  constructor(message: string, public readonly status: number) {
+    super(message);
+    this.name = 'ApiError';
   }
+}
 
-  const headers = {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${token}`,
-    ...options.headers,
-  };
+export interface ApiUser {
+  id: string;
+  name: string;
+  email: string;
+  phoneNumber?: string;
+  role: string;
+  defaultHall?: string | null;
+  createdAt?: string;
+}
+
+export const apiClient = async <T = any>(endpoint: string, options: RequestInit = {}): Promise<T> => {
+  const url = `${API_BASE_URL}${endpoint}`;
+
+  const headers = new Headers(options.headers);
+  if (options.body && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  if (typeof window !== 'undefined') {
+    const token = localStorage.getItem('tradehive_auth_token');
+    if (token) headers.set('Authorization', `Bearer ${token}`);
+  }
 
   const response = await fetch(url, { ...options, headers });
   
   if (!response.ok) {
-    const error = await response.json().catch(() => ({}));
-    throw new Error(error.message || `API request failed with status ${response.status}`);
+    const error = await response.json().catch(() => null);
+    const message = error && typeof error.message === 'string'
+      ? error.message
+      : `API request failed with status ${response.status}`;
+    throw new ApiError(message, response.status);
   }
 
-  return response.json();
+  return response.json() as Promise<T>;
 };
 
 export const ordersApi = {
@@ -110,7 +125,7 @@ export const marketApi = {
 
 export const authApi = {
   login: (data: { email: string; password: string }) =>
-    apiClient('/auth/login', {
+    apiClient<{ token: string; data: { user: ApiUser } }>('/auth/login', {
       method: 'POST',
       body: JSON.stringify(data),
     }),
@@ -122,9 +137,32 @@ export const authApi = {
     phoneNumber?: string;
     role?: 'BUYER' | 'SELLER';
     defaultHall?: string;
-  }) =>
-    apiClient('/auth/register', {
+  }) => apiClient<{ token: string; data: { user: ApiUser } }>('/auth/register', {
       method: 'POST',
+      body: JSON.stringify(data),
+    }),
+
+  me: () => apiClient<{ data: { user: ApiUser } }>('/auth/me'),
+
+  updateProfile: (data: {
+    name: string;
+    email: string;
+    phoneNumber: string;
+    defaultHall: string;
+  }) => apiClient<{ data: { user: ApiUser } }>('/auth/me', {
+    method: 'PATCH',
+    body: JSON.stringify(data),
+  }),
+
+  changePassword: (data: { currentPassword: string; newPassword: string }) =>
+    apiClient('/auth/me/password', {
+      method: 'PATCH',
+      body: JSON.stringify(data),
+    }),
+
+  deleteAccount: (data: { currentPassword: string; confirmation: 'DELETE' }) =>
+    apiClient('/auth/me', {
+      method: 'DELETE',
       body: JSON.stringify(data),
     }),
 };

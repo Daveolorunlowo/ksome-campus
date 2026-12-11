@@ -12,7 +12,6 @@ import {
   Phone, 
   Building2, 
   ArrowRight, 
-  Sparkles, 
   ShoppingBag,
   Store,
   CheckCircle2,
@@ -70,37 +69,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'login' }) => 
     setSuccessMessage(null);
   };
 
-  // Demo Autofill Helpers (Buyers & Sellers Only)
-  const fillBuyerDemo = () => {
-    if (mode === 'login') {
-      setEmail('alex@student.edu');
-      setPassword('Password2026!');
-    } else {
-      setName('Alex Adeleke (Buyer)');
-      setEmail('alex@student.edu');
-      setPhoneNumber('08023456789');
-      setDefaultHall('Hostel Block A');
-      setRole('BUYER');
-      setPassword('Password2026!');
-      setConfirmPassword('Password2026!');
-    }
-  };
-
-  const fillSellerDemo = () => {
-    if (mode === 'login') {
-      setEmail('basira.produce@market.edu');
-      setPassword('SellerStall2026!');
-    } else {
-      setName('Iya Basira (Produce Stall)');
-      setEmail('basira.produce@market.edu');
-      setPhoneNumber('08134567890');
-      setDefaultHall('Female Hostel Complex');
-      setRole('SELLER');
-      setPassword('SellerStall2026!');
-      setConfirmPassword('SellerStall2026!');
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage(null);
@@ -144,60 +112,26 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'login' }) => 
 
     try {
       if (mode === 'login') {
-        let authData: any = null;
-        try {
-          authData = await authApi.login({ email, password });
-        } catch (apiErr: any) {
-          const inferredRole: UserRole = email.includes('produce') || email.includes('seller') || email.includes('stall')
-            ? 'SELLER'
-            : 'BUYER';
-          authData = {
-            token: 'demo-token-' + Date.now(),
-            data: {
-              user: {
-                id: 'usr-' + Math.random().toString(36).substr(2, 6),
-                name: email.split('@')[0].replace('.', ' ').toUpperCase(),
-                email,
-                role: inferredRole,
-                defaultHall: 'Hostel Block A',
-              },
-            },
-          };
-        }
-
-        setAuthLogin(authData.data.user, authData.token);
+        const authData = await authApi.login({ email, password });
+        const apiUser = authData.data.user;
+        const userRole: UserRole = apiUser.role === 'SELLER' || apiUser.role === 'RUNNER'
+          ? 'SELLER'
+          : 'BUYER';
+        setAuthLogin({ ...apiUser, role: userRole }, authData.token);
         setSuccessMessage('Welcome back to Tradehive! Redirecting to your dashboard...');
         setTimeout(() => {
           router.push('/dashboard');
         }, 600);
       } else {
-        let authData: any = null;
-        try {
-          authData = await authApi.register({
-            name,
-            email,
-            password,
-            phoneNumber,
-            role,
-            defaultHall,
-          });
-        } catch (apiErr: any) {
-          authData = {
-            token: 'demo-token-' + Date.now(),
-            data: {
-              user: {
-                id: 'usr-' + Math.random().toString(36).substr(2, 6),
-                name,
-                email,
-                phoneNumber,
-                role,
-                defaultHall,
-              },
-            },
-          };
-        }
-
-        setAuthLogin(authData.data.user, authData.token);
+        const authData = await authApi.register({
+          name,
+          email,
+          password,
+          phoneNumber,
+          role,
+          defaultHall,
+        });
+        setAuthLogin({ ...authData.data.user, role }, authData.token);
         setSuccessMessage('Account created successfully! Preparing your custom dashboard...');
         setTimeout(() => {
           router.push('/dashboard');
@@ -291,32 +225,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ initialMode = 'login' }) => 
             >
               Create Account
             </button>
-          </div>
-
-          {/* Quick Demo Pre-fill Bar */}
-          <div className="mb-5 bg-[#FAF7F2] border border-[#E5DFC9] rounded-xl p-3 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <div className="flex items-center gap-1.5 text-xs text-stone-700 font-semibold">
-              <Sparkles className="w-3.5 h-3.5 text-[#E63B2E]" />
-              <span>Test Demo Fill:</span>
-            </div>
-            <div className="flex items-center gap-2 w-full sm:w-auto">
-              <button
-                type="button"
-                onClick={fillBuyerDemo}
-                className="flex-1 sm:flex-none text-xs font-bold px-3 py-1 bg-white hover:bg-stone-50 text-[#14213D] border border-stone-200 rounded-lg transition-colors shadow-2xs flex items-center justify-center gap-1"
-              >
-                <ShoppingBag className="w-3.5 h-3.5 text-[#E63B2E]" />
-                <span>Student Buyer</span>
-              </button>
-              <button
-                type="button"
-                onClick={fillSellerDemo}
-                className="flex-1 sm:flex-none text-xs font-bold px-3 py-1 bg-white hover:bg-stone-50 text-[#14213D] border border-stone-200 rounded-lg transition-colors shadow-2xs flex items-center justify-center gap-1"
-              >
-                <Store className="w-3.5 h-3.5 text-[#0F8B4C]" />
-                <span>Campus Seller</span>
-              </button>
-            </div>
           </div>
 
           {/* Error Banner */}

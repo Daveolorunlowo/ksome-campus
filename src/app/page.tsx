@@ -383,7 +383,7 @@ export default function HomePage() {
         {/* Full-bleed Atmospheric Campus Market Background Image */}
         <div className="absolute inset-0 z-0 pointer-events-none">
           <img
-            src="/tradehive_hero_campus_v2.jpg"
+            src="/Hero_background.jpg"
             alt="Tradehive Campus Market"
             className="w-full h-full object-cover object-[center_35%] scale-105 filter brightness-[0.98] contrast-[1.02]"
           />

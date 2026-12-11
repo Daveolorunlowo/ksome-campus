@@ -17,7 +17,7 @@ export const createOrder = async (
 
     const order = await prisma.order.create({
       data: {
-        userId: req.user.id,
+        userId: req.user!.id,
         orderDetails,
         estimatedCost: estimatedCost || 0,
         deliveryFee: deliveryFee || 350,
@@ -113,7 +113,7 @@ export const acceptOrder = async (
       where: { id },
       data: {
         status: 'ACCEPTED',
-        runnerId: req.user.id,
+        runnerId: req.user!.id,
       },
     });
 
@@ -149,7 +149,7 @@ export const updateOrderStatus = async (
     }
 
     // Admins can update any order. Runners can only update orders they accepted.
-    if (req.user.role === 'RUNNER' && order.runnerId !== req.user.id) {
+    if (req.user!.role === 'RUNNER' && order.runnerId !== req.user!.id) {
        return next(new AppError('You can only update orders you have accepted', 403));
     }
 
@@ -176,7 +176,7 @@ export const getStudentHistory = async (
 ) => {
   try {
     const orders = await prisma.order.findMany({
-      where: { userId: req.user.id },
+      where: { userId: req.user!.id },
       orderBy: { createdAt: 'desc' },
       include: {
         runner: {

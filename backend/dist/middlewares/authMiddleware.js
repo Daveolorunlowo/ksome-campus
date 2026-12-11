@@ -4,32 +4,35 @@ var __importDefault = (this && this.__importDefault) || function (mod) {
 };
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.restrictTo = exports.protect = void 0;
+const jsonwebtoken_1 = __importDefault(require("jsonwebtoken"));
 const appError_1 = require("../utils/appError");
 const prismaClient_1 = __importDefault(require("../utils/prismaClient"));
 const protect = async (req, res, next) => {
+    const authorization = req.headers.authorization;
+    if (!authorization || !authorization.startsWith('Bearer ')) {
+        return next(new appError_1.AppError('Please log in to access this resource', 401));
+    }
+    let payload;
     try {
-        // DEVELOPMENT BYPASS
-        let mockUser = await prismaClient_1.default.user.findFirst();
-        if (!mockUser) {
-            mockUser = await prismaClient_1.default.user.create({
-                data: {
-                    id: 'test-user-id',
-                    name: 'Alex David',
-                    email: 'alex.david@student.campus.edu.ng',
-                    password: 'hashedpassword',
-                    phoneNumber: '+234 800 000 0000',
-                    role: 'STUDENT',
-                }
-            });
+        const verified = jsonwebtoken_1.default.verify(authorization.slice('Bearer '.length), process.env.JWT_SECRET || 'tradehive-secret-key-2026');
+        if (typeof verified === 'string' || typeof verified.id !== 'string') {
+            return next(new appError_1.AppError('Invalid token or token expired', 401));
         }
-        req.user = {
-            ...mockUser,
-            role: 'ADMIN', // Grants both STUDENT and RUNNER permissions in dev bypass
-        };
-        next();
+        payload = verified;
     }
     catch (error) {
-        next(new appError_1.AppError('Invalid token or token expired', 401));
+        return next(new appError_1.AppError('Invalid token or token expired', 401));
+    }
+    try {
+        const user = await prismaClient_1.default.user.findUnique({ where: { id: payload.id } });
+        if (!user || user.role === 'DELETED') {
+            return next(new appError_1.AppError('This account is no longer available', 401));
+        }
+        req.user = user;
+        return next();
+    }
+    catch (error) {
+        return next(error);
     }
 };
 exports.protect = protect;
